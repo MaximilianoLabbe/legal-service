@@ -1,9 +1,10 @@
 import {
   Injectable,
   BadRequestException,
+  HttpException,
+  HttpStatus,
   Logger,
   UnauthorizedException,
-  TooManyRequestsException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -257,7 +258,10 @@ export class AuthService {
     );
 
     if (Number(rows[0].request_count) > limit) {
-      throw new TooManyRequestsException('Demasiadas solicitudes. Inténtalo más tarde.');
+      throw new HttpException(
+        'Demasiadas solicitudes. Inténtalo más tarde.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
     await this.rateLimitRepository

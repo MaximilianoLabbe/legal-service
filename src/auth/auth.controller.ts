@@ -58,7 +58,8 @@ export class AuthController {
     @Body() dto: ForgotPasswordDto,
     @Req() request: Request,
   ): Promise<{ message: string }> {
-    return this.authService.forgotPassword(dto.email, request.ip);
+    const ipAddress = request.ip ?? request.socket.remoteAddress ?? 'unknown';
+    return this.authService.forgotPassword(dto.email, ipAddress);
   }
 
   @Post('reset-password')
@@ -76,7 +77,8 @@ export class AuthController {
     @Body() dto: ResetPasswordDto,
     @Req() request: Request,
   ): Promise<{ message: string }> {
-    return this.authService.resetPassword(dto.token, dto.password, request.ip);
+    const ipAddress = request.ip ?? request.socket.remoteAddress ?? 'unknown';
+    return this.authService.resetPassword(dto.token, dto.password, ipAddress);
   }
 }
 
