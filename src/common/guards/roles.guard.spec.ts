@@ -55,6 +55,8 @@ describe('normalizeRole', () => {
       }),
     } as unknown as ExecutionContext;
 
-    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+    expect(() => guard.canActivate(context)).toThrow(
+      new ForbiddenException('No tienes permisos para gestionar contratos y pagos.'),
+    );
   });
 });

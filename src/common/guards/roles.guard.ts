@@ -45,7 +45,7 @@ export class RolesGuard implements CanActivate {
     const normalizedRequiredRoles = requiredRoles.map(normalizeRole);
     if (!userRole || !normalizedRequiredRoles.includes(userRole)) {
       this.logger.warn(`User ${user.email} tried to access forbidden resource`);
-      throw new ForbiddenException('No tienes permisos para acceder a este recurso');
+      throw new ForbiddenException('No tienes permisos para gestionar contratos y pagos.');
     }
 
     return true;
