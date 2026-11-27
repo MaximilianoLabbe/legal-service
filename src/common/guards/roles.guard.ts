@@ -1,6 +1,19 @@
 import { Injectable, CanActivate, ExecutionContext, ForbiddenException, Logger } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
+export function normalizeRole(role: unknown): string | undefined {
+  if (typeof role !== 'string') {
+    return undefined;
+  }
+
+  const normalizedRole = role.trim().toLowerCase();
+  if (['admin', 'administrator', 'administrador'].includes(normalizedRole)) {
+    return 'admin';
+  }
+
+  return normalizedRole || undefined;
+}
+
 /**
  * Guard para verificar roles de usuario
  */
@@ -11,7 +24,10 @@ export class RolesGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const requiredRoles = this.reflector.get<string[]>('roles', context.getHandler());
+    const requiredRoles = this.reflector.getAllAndOverride<string[]>('roles', [
+      context.getHandler(),
+      context.getClass(),
+    ]);
 
     if (!requiredRoles) {
       return true;
@@ -25,7 +41,9 @@ export class RolesGuard implements CanActivate {
       throw new ForbiddenException('Usuario no autenticado');
     }
 
-    if (!requiredRoles.includes(user.role)) {
+    const userRole = normalizeRole(user.role);
+    const normalizedRequiredRoles = requiredRoles.map(normalizeRole);
+    if (!userRole || !normalizedRequiredRoles.includes(userRole)) {
       this.logger.warn(`User ${user.email} tried to access forbidden resource`);
       throw new ForbiddenException('No tienes permisos para acceder a este recurso');
     }

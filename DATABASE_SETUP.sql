@@ -153,6 +153,57 @@ CREATE TABLE IF NOT EXISTS files (
   CONSTRAINT fk_files_case_id FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE
 );
 
+-- Tabla: contracts
+-- Los importes se guardan como BIGINT y se exponen como enteros CLP.
+CREATE TABLE IF NOT EXISTS contracts (
+  id UUID NOT NULL DEFAULT uuid_generate_v4(),
+  client_id UUID NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  signed_at DATE NOT NULL,
+  total_amount BIGINT NOT NULL,
+  currency VARCHAR(3) NOT NULL DEFAULT 'CLP',
+  status VARCHAR(20) NOT NULL DEFAULT 'active',
+  created_at TIMESTAMP NOT NULL DEFAULT now(),
+  updated_at TIMESTAMP NOT NULL DEFAULT now(),
+
+  CONSTRAINT pk_contracts PRIMARY KEY (id),
+  CONSTRAINT fk_contracts_client_id FOREIGN KEY (client_id)
+    REFERENCES clients(id) ON DELETE RESTRICT,
+  CONSTRAINT chk_contracts_total_amount_positive CHECK (total_amount > 0),
+  CONSTRAINT chk_contracts_currency_clp CHECK (currency = 'CLP'),
+  CONSTRAINT chk_contracts_status CHECK (status IN ('active', 'completed', 'cancelled'))
+);
+
+-- Tabla: contract_installments
+-- Los pagos se registran una sola vez por cuota; no se permite sobrescribirlos.
+CREATE TABLE IF NOT EXISTS contract_installments (
+  id UUID NOT NULL DEFAULT uuid_generate_v4(),
+  contract_id UUID NOT NULL,
+  number INTEGER NOT NULL,
+  amount BIGINT NOT NULL,
+  due_date DATE NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  paid_at DATE,
+  payment_method VARCHAR(20),
+  payment_reference VARCHAR(255),
+
+  CONSTRAINT pk_contract_installments PRIMARY KEY (id),
+  CONSTRAINT fk_contract_installments_contract_id FOREIGN KEY (contract_id)
+    REFERENCES contracts(id) ON DELETE RESTRICT,
+  CONSTRAINT uq_contract_installment_number UNIQUE (contract_id, number),
+  CONSTRAINT chk_contract_installments_number_positive CHECK (number > 0),
+  CONSTRAINT chk_contract_installments_amount_positive CHECK (amount > 0),
+  CONSTRAINT chk_contract_installments_status CHECK (status IN ('pending', 'paid')),
+  CONSTRAINT chk_contract_installments_payment_state CHECK (
+    (status = 'pending' AND paid_at IS NULL AND payment_method IS NULL)
+    OR (status = 'paid' AND paid_at IS NOT NULL AND payment_method IS NOT NULL)
+  ),
+  CONSTRAINT chk_contract_installments_payment_method CHECK (
+    payment_method IS NULL OR payment_method IN ('transfer', 'cash', 'card', 'other')
+  )
+);
+
 
 -- ============================================================================
 -- 5. CREAR ÍNDICES PARA MEJOR PERFORMANCE
@@ -181,6 +232,9 @@ CREATE INDEX IF NOT EXISTS idx_cases_created_at ON cases(created_at);
 CREATE INDEX IF NOT EXISTS idx_files_case_id ON files(case_id);
 CREATE INDEX IF NOT EXISTS idx_files_tipo_archivo ON files(tipo_archivo);
 CREATE INDEX IF NOT EXISTS idx_files_created_at ON files(created_at);
+
+-- Índices en contratos
+CREATE INDEX IF NOT EXISTS idx_contracts_client_id ON contracts(client_id);
 
 
 -- ============================================================================

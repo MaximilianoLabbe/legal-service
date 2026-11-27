@@ -6,6 +6,7 @@ import { ClientsModule } from './clients/clients.module';
 import { CasesModule } from './cases/cases.module';
 import { FilesModule } from './files/files.module';
 import { TasksModule } from './tasks/tasks.module';
+import { ContractsModule } from './contracts/contracts.module';
 import { TypeOrmConfigModule } from './database/typeorm-config.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -25,6 +26,7 @@ import configuration from './config/configuration';
     CasesModule,
     FilesModule,
     TasksModule,
+    ContractsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
