@@ -21,9 +21,10 @@ export class UsersService {
    */
   async create(createUserDto: CreateUserDto): Promise<User> {
     const { email, password, firstName, lastName, telefono, role } = createUserDto;
+    const normalizedEmail = email.trim().toLowerCase();
 
     // Verificar si el usuario ya existe
-    const existingUser = await this.userRepository.findOne({ where: { email } });
+    const existingUser = await this.findByEmail(normalizedEmail);
     if (existingUser) {
       throw new ConflictException(`El usuario con email ${email} ya existe`);
     }
@@ -31,7 +32,7 @@ export class UsersService {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = this.userRepository.create({
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
       firstName,
       lastName,
@@ -68,7 +69,11 @@ export class UsersService {
    * @param email - Email del usuario
    */
   async findByEmail(email: string): Promise<User | null> {
-    return this.userRepository.findOne({ where: { email } });
+    const normalizedEmail = email.trim().toLowerCase();
+    return this.userRepository
+      .createQueryBuilder('user')
+      .where('LOWER(user.email) = :email', { email: normalizedEmail })
+      .getOne();
   }
 
   /**
@@ -92,14 +97,15 @@ export class UsersService {
       throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
     }
 
-    if (updateUserDto.email && updateUserDto.email !== user.email) {
-      const existingUser = await this.userRepository.findOne({
-        where: { email: updateUserDto.email },
-      });
-      if (existingUser) {
-        throw new ConflictException(`El email ${updateUserDto.email} ya está en uso`);
+    if (updateUserDto.email) {
+      const normalizedEmail = updateUserDto.email.trim().toLowerCase();
+      if (normalizedEmail !== user.email) {
+        const existingUser = await this.findByEmail(normalizedEmail);
+        if (existingUser) {
+          throw new ConflictException(`El email ${normalizedEmail} ya está en uso`);
+        }
+        user.email = normalizedEmail;
       }
-      user.email = updateUserDto.email;
     }
 
     if (updateUserDto.password) {

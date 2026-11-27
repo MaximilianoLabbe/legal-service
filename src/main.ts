@@ -13,9 +13,17 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
 
+  app.set('trust proxy', 1);
+
+  const frontendUrl = configService.get<string>('FRONTEND_URL');
+  const allowedOrigins = frontendUrl ? [new URL(frontendUrl).origin] : [];
+  if (configService.get<string>('NODE_ENV') !== 'production') {
+    allowedOrigins.push('http://localhost:5173');
+  }
+
   // CORS first
   app.enableCors({
-    origin: true,
+    origin: allowedOrigins,
     credentials: true,
   });
 

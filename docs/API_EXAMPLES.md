@@ -4,6 +4,43 @@ Este documento contiene ejemplos de cómo usar los endpoints de la API.
 
 ## Autenticación
 
+### Recuperar contraseña
+
+```bash
+POST /api/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "usuario@correo.com"
+}
+
+# Response 200 OK (la misma respuesta exista o no la cuenta)
+{
+  "message": "Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña."
+}
+```
+
+El correo se envía al frontend configurado en `FRONTEND_URL`. Configura también las variables
+`MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS` y `MAIL_FROM`. La tabla `password_reset_tokens`
+y los límites de solicitudes se crean ejecutando `DATABASE_SETUP.sql`.
+
+### Confirmar nueva contraseña
+
+```bash
+POST /api/auth/reset-password
+Content-Type: application/json
+
+{
+  "token": "<token-recibido-por-email>",
+  "password": "NuevaContrasena123"
+}
+
+# Response 200 OK
+{
+  "message": "Contraseña restablecida exitosamente."
+}
+```
+
 ### Login
 
 ```bash

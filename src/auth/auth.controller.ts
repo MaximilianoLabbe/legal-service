@@ -1,7 +1,10 @@
-import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode, HttpStatus, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import { Request } from 'express';
 import { AuthService, ILoginResponse, IRefreshResponse } from './auth.service';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -35,6 +38,45 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Refresh token inválido o expirado' })
   async refresh(@Body('refreshToken') refreshToken: string): Promise<IRefreshResponse> {
     return this.authService.refresh(refreshToken);
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Solicitar recuperación de contraseña' })
+  @ApiBody({ type: ForgotPasswordDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Si el correo está registrado, se enviarán instrucciones de recuperación',
+    schema: {
+      example: {
+        message: 'Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.',
+      },
+    },
+  })
+  @ApiResponse({ status: 429, description: 'Demasiadas solicitudes' })
+  async forgotPassword(
+    @Body() dto: ForgotPasswordDto,
+    @Req() request: Request,
+  ): Promise<{ message: string }> {
+    return this.authService.forgotPassword(dto.email, request.ip);
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Restablecer contraseña con un token de recuperación' })
+  @ApiBody({ type: ResetPasswordDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Contraseña restablecida exitosamente',
+    schema: { example: { message: 'Contraseña restablecida exitosamente.' } },
+  })
+  @ApiResponse({ status: 400, description: 'Token inválido o expirado' })
+  @ApiResponse({ status: 429, description: 'Demasiados intentos' })
+  async resetPassword(
+    @Body() dto: ResetPasswordDto,
+    @Req() request: Request,
+  ): Promise<{ message: string }> {
+    return this.authService.resetPassword(dto.token, dto.password, request.ip);
   }
 }
 

@@ -7,6 +7,8 @@ import { Case } from '../cases/entities/case.entity';
 import { File } from '../files/entities/file.entity';
 import { Task } from '../tasks/entities/task.entity';
 import { TaskHistory } from '../tasks/entities/task-history.entity';
+import { PasswordResetToken } from '../auth/entities/password-reset-token.entity';
+import { AuthRateLimit } from '../auth/entities/auth-rate-limit.entity';
 
 @Module({
   imports: [
@@ -23,14 +25,22 @@ import { TaskHistory } from '../tasks/entities/task-history.entity';
         return {
           type: 'postgres',
           url: databaseUrl,
-          entities: [User, Client, Case, File, Task, TaskHistory],
+          entities: [User, Client, Case, File, Task, TaskHistory, PasswordResetToken, AuthRateLimit],
           synchronize: false, // Disabled - manage schema manually via DATABASE_SETUP.sql
           logging: !isProduction,
           ssl: { rejectUnauthorized: false },
         };
       },
     }),
-    TypeOrmModule.forFeature([User, Client, Case, Task, TaskHistory]),
+    TypeOrmModule.forFeature([
+      User,
+      Client,
+      Case,
+      Task,
+      TaskHistory,
+      PasswordResetToken,
+      AuthRateLimit,
+    ]),
   ],
   exports: [TypeOrmModule],
 })

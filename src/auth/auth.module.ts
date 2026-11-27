@@ -7,6 +7,10 @@ import { AuthController } from './auth.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { UsersModule } from '../users/users.module';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { PasswordResetToken } from './entities/password-reset-token.entity';
+import { AuthRateLimit } from './entities/auth-rate-limit.entity';
+import { MailService } from './mail.service';
 
 @Module({
   imports: [
@@ -23,9 +27,10 @@ import { UsersModule } from '../users/users.module';
         };
       },
     }),
+    TypeOrmModule.forFeature([PasswordResetToken, AuthRateLimit]),
     UsersModule,
   ],
-  providers: [AuthService, JwtStrategy, LocalStrategy],
+  providers: [AuthService, JwtStrategy, LocalStrategy, MailService],
   controllers: [AuthController],
   exports: [AuthService],
 })

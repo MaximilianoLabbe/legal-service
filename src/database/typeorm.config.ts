@@ -3,6 +3,8 @@ import { User } from '../users/entities/user.entity';
 import { Client } from '../clients/entities/client.entity';
 import { Case } from '../cases/entities/case.entity';
 import { File } from '../files/entities/file.entity';
+import { PasswordResetToken } from '../auth/entities/password-reset-token.entity';
+import { AuthRateLimit } from '../auth/entities/auth-rate-limit.entity';
 
 export const typeOrmConfig = (): DataSourceOptions => {
   const isProduction = process.env.NODE_ENV === 'production';
@@ -10,7 +12,7 @@ export const typeOrmConfig = (): DataSourceOptions => {
   return {
     type: 'postgres',
     url: process.env.DATABASE_URL,
-    entities: [User, Client, Case, File],
+    entities: [User, Client, Case, File, PasswordResetToken, AuthRateLimit],
     synchronize: !isProduction,
     logging: !isProduction,
     migrations: ['dist/migrations/**/*.js'],
